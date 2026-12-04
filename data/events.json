@@ -1,0 +1,42 @@
+[
+  {
+    "component": "api",
+    "state": "operational",
+    "at": "2026-12-02T12:00:00Z"
+  },
+  {
+    "component": "worker",
+    "state": "operational",
+    "at": "2026-12-02T12:00:00Z"
+  },
+  {
+    "component": "dashboard",
+    "state": "operational",
+    "at": "2026-12-02T12:00:00Z"
+  },
+  {
+    "component": "docs",
+    "state": "operational",
+    "at": "2026-12-02T12:00:00Z"
+  },
+  {
+    "component": "api",
+    "state": "down",
+    "at": "2026-12-03T14:04:00Z"
+  },
+  {
+    "component": "worker",
+    "state": "down",
+    "at": "2026-12-03T14:04:00Z"
+  },
+  {
+    "component": "api",
+    "state": "operational",
+    "at": "2026-12-03T14:10:00Z"
+  },
+  {
+    "component": "worker",
+    "state": "operational",
+    "at": "2026-12-03T14:10:00Z"
+  }
+]

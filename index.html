@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deskew Status</title>
+<meta name="description" content="Live status and incident history for the Deskew API, dashboard and documentation.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #FBFAF7; --surface: #FFFFFF; --ink: #17150F; --body: #3D3A33; --muted: #6B675E; --faint: #9A968C;
+    --border: #E7E3DA; --divider: #EFECE5; --subtle: #F4F2EC;
+    --accent: #C2562B; --accent-text: #9A3F1C; --accent-soft: #FBE6DD;
+    --ok: #1F8A4C; --ok-soft: #E3F4EA; --warn: #B7791F; --warn-soft: #FBF0D9; --down: #C0392B; --down-soft: #FBE3E0; --none: #E3E0D8;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141311; --surface: #1C1A17; --ink: #F3F1EC; --body: #CFCBC2; --muted: #9A968C; --faint: #6B675E;
+      --border: #2B2925; --divider: #262420; --subtle: #22201C;
+      --accent: #F2A58A; --accent-text: #F2A58A; --accent-soft: #3A2419;
+      --ok: #4CC38A; --ok-soft: #10301F; --warn: #E2B04E; --warn-soft: #332810; --down: #F26B5B; --down-soft: #3A1813; --none: #2B2925;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--body); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent-text); text-decoration: none; } a:hover { text-decoration: underline; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px 64px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; letter-spacing: -0.01em; }
+  .brand svg { width: 26px; height: 26px; }
+  nav a { margin-left: 18px; color: var(--muted); font-size: 13.5px; } nav a:hover { color: var(--ink); }
+  .banner { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); margin-top: 6px; }
+  .banner .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .banner h1 { margin: 0; font-size: 19px; font-weight: 600; color: var(--ink); letter-spacing: -0.015em; }
+  .banner p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .banner.operational { border-color: color-mix(in srgb, var(--ok) 35%, var(--border)); } .banner.operational .dot { background: var(--ok); }
+  .banner.degraded .dot { background: var(--warn); } .banner.down .dot { background: var(--down); }
+  .banner.unknown .dot { background: var(--none); }
+  section { margin-top: 30px; }
+  h2 { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); margin: 0 0 10px; }
+  .card { border: 1px solid var(--border); background: var(--surface); border-radius: 12px; overflow: hidden; }
+  .comp { padding: 16px 20px; border-top: 1px solid var(--divider); }
+  .comp:first-child { border-top: 0; }
+  .comp .row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .comp .name { font-weight: 600; color: var(--ink); }
+  .comp .desc { font-size: 12.5px; color: var(--muted); margin-left: 8px; }
+  .state { font-size: 12.5px; font-weight: 500; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .state.operational { color: var(--ok); background: var(--ok-soft); }
+  .state.degraded { color: var(--warn); background: var(--warn-soft); }
+  .state.down { color: var(--down); background: var(--down-soft); }
+  .state.unknown { color: var(--muted); background: var(--subtle); }
+  .bars { display: grid; grid-template-columns: repeat(90, 1fr); gap: 2px; margin-top: 12px; height: 30px; }
+  .bars span { border-radius: 2px; background: var(--none); }
+  .bars span.operational { background: var(--ok); } .bars span.degraded { background: var(--warn); } .bars span.down { background: var(--down); }
+  .bars span.partial { background: linear-gradient(to top, var(--down) 0 var(--p, 30%), var(--ok) var(--p, 30%) 100%); }
+  .legend { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--faint); margin-top: 6px; font-family: var(--mono); }
+  .inc { padding: 18px 20px; border-top: 1px solid var(--divider); }
+  .inc:first-child { border-top: 0; }
+  .inc .title { font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .inc .meta { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-top: 4px; }
+  .inc .upd { margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--divider); }
+  .inc .upd + .upd { margin-top: 12px; }
+  .inc .upd b { display: block; font-size: 13px; color: var(--ink); }
+  .inc .upd p { margin: 3px 0 0; font-size: 13.5px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .tag.major { color: var(--down); background: var(--down-soft); } .tag.minor { color: var(--warn); background: var(--warn-soft); }
+  .tag.auto { color: var(--muted); background: var(--subtle); text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .empty { padding: 22px 20px; color: var(--muted); font-size: 14px; }
+  footer { margin-top: 44px; font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 560px) { .comp .desc { display: block; margin: 2px 0 0; } nav a { margin-left: 12px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="https://deskew.dev">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#C2562B"/><path d="M20 44 L44 20" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M20 26 L32 20 M44 38 L32 44" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>
+      Deskew Status
+    </a>
+    <nav><a href="https://docs.deskew.dev">Docs</a><a href="https://app.deskew.dev">Dashboard</a><a href="https://docs.deskew.dev/changelog/">Changelog</a></nav>
+  </header>
+
+  <div id="banner" class="banner unknown"><span class="dot"></span><div><h1>Loading current status…</h1><p>Checked every 10 minutes from GitHub Actions.</p></div></div>
+
+  <section>
+    <h2>Components · last 90 days</h2>
+    <div id="components" class="card"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section>
+    <h2>Incidents</h2>
+    <div id="incidents" class="card"><div class="empty">Loading…</div></div>
+  </section>
+
+  <footer>
+    <span id="checked">—</span>
+    <span>Data and probe: <a href="https://github.com/ekansh-metricall/deskew-status">github.com/ekansh-metricall/deskew-status</a></span>
+  </footer>
+</div>
+
+<script>
+(async function () {
+  const DAYS = 90;
+  const LABEL = { operational: "Operational", degraded: "Degraded", down: "Down", unknown: "Unknown" };
+  const OVERALL = {
+    operational: ["All systems operational", "Every component answered correctly on the last probe."],
+    degraded: ["Degraded performance", "Everything answers, but at least one component is slow."],
+    down: ["Partial outage", "At least one component is not responding. See incidents below."],
+    unknown: ["Status unavailable", "The status data could not be loaded. Try again in a minute."],
+  };
+  const fmt = (iso) => iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "";
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const get = async (p) => { const r = await fetch(p + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" }); if (!r.ok) throw new Error(p); return r.json(); };
+
+  let status = null, events = [], incidents = [];
+  try { [status, events, incidents] = await Promise.all([get("data/status.json"), get("data/events.json").catch(() => []), get("data/incidents.json").catch(() => [])]); } catch (e) { status = null; }
+
+  const banner = document.getElementById("banner");
+  const overall = status ? status.overall : "unknown";
+  banner.className = "banner " + overall;
+  banner.querySelector("h1").textContent = OVERALL[overall][0];
+  banner.querySelector("p").textContent = OVERALL[overall][1];
+  document.getElementById("checked").textContent = status ? `Last check ${fmt(status.checked_at)} · probes every ${status.interval_minutes || 10} min` : "";
+
+  // Daily state per component from the transition log: for each UTC day, the worst state and the
+  // fraction of the day spent down.
+  function dayStates(cid) {
+    const evs = events.filter((e) => e.component === cid).sort((a, b) => a.at.localeCompare(b.at));
+    const now = Date.now(), dayMs = 86400000;
+    const start = new Date(); start.setUTCHours(0, 0, 0, 0); const today0 = start.getTime();
+    const out = [];
+    for (let i = DAYS - 1; i >= 0; i--) {
+      const d0 = today0 - i * dayMs, d1 = Math.min(d0 + dayMs, now);
+      let state = null, downMs = 0, degraded = false, cur = null, curAt = d0;
+      // state at d0 = last event before d0
+      for (const e of evs) { if (new Date(e.at).getTime() <= d0) cur = e.state; else break; }
+      let t = d0;
+      for (const e of evs) {
+        const at = new Date(e.at).getTime();
+        if (at <= d0 || at > d1) continue;
+        if (cur === "down") downMs += at - t; if (cur === "degraded") degraded = true;
+        cur = e.state; t = at;
+      }
+      if (cur === "down") downMs += d1 - t; if (cur === "degraded") degraded = true;
+      if (cur === null && !evs.length) state = "none";
+      else if (cur === null) state = "none";
+      else if (downMs > 0) state = downMs >= (d1 - d0) * 0.5 ? "down" : "partial";
+      else state = degraded ? "degraded" : "operational";
+      out.push({ day: new Date(d0).toISOString().slice(0, 10), state, downPct: Math.round((downMs / (d1 - d0)) * 100) });
+    }
+    return out;
+  }
+
+  const comps = document.getElementById("components");
+  if (!status) { comps.innerHTML = '<div class="empty">No data yet.</div>'; }
+  else {
+    comps.innerHTML = Object.entries(status.components).map(([cid, c]) => {
+      const days = dayStates(cid);
+      const measured = days.filter((d) => d.state !== "none");
+      const upDays = measured.reduce((a, d) => a + (100 - d.downPct) / 100, 0);
+      const uptime = measured.length ? (upDays / measured.length * 100).toFixed(2) + "% uptime" : "no history yet";
+      const bars = days.map((d) => `<span class="${d.state}" style="--p:${d.downPct}%" title="${d.day}: ${d.state === "none" ? "no data" : d.state === "partial" ? d.downPct + "% down" : d.state}"></span>`).join("");
+      return `<div class="comp"><div class="row"><div><span class="name">${esc(c.name)}</span><span class="desc">${esc(c.description)}</span></div><span class="state ${c.state}">${LABEL[c.state] || c.state}</span></div><div class="bars">${bars}</div><div class="legend"><span>${DAYS} days ago</span><span>${uptime}</span><span>today</span></div></div>`;
+    }).join("");
+  }
+
+  const incEl = document.getElementById("incidents");
+  const recent = incidents.filter((i) => !i.resolved || (Date.now() - new Date(i.resolved).getTime()) < 90 * 86400000);
+  if (!recent.length) incEl.innerHTML = '<div class="empty">No incidents in the last 90 days.</div>';
+  else incEl.innerHTML = recent.map((i) => `
+    <div class="inc">
+      <div class="title">${esc(i.title)} <span class="tag ${esc(i.impact)}">${esc(i.impact)}</span>${i.automatic ? '<span class="tag auto">automatic</span>' : ""}${!i.resolved ? '<span class="state down">' + esc(i.status) + '</span>' : ""}</div>
+      <div class="meta">${fmt(i.started)}${i.resolved ? " → " + fmt(i.resolved) : " · ongoing"}${i.components?.length ? " · " + i.components.map((c) => status?.components?.[c]?.name || c).join(", ") : ""}</div>
+      ${(i.updates || []).map((u) => `<div class="upd"><b>${esc(u.heading)}</b><p>${esc(u.text)}</p></div>`).join("")}
+    </div>`).join("");
+})();
+</script>
+</body>
+</html>

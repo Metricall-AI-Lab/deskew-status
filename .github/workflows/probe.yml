@@ -1,0 +1,67 @@
+name: probe
+
+# Checks the production hosts every 10 minutes, updates the status page data when a component's
+# state changes (plus a daily heartbeat), and opens or updates one issue while anything is down.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["incidents/**", "scripts/**"]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Probe and update data
+        id: probe
+        continue-on-error: true
+        run: python3 scripts/probe.py | tee probe.log
+      - name: Commit data changes
+        run: |
+          git config user.name "status probe"
+          git config user.email "status-probe@users.noreply.github.com"
+          git add data
+          if ! git diff --cached --quiet; then
+            git commit -m "status: $(date -u +%FT%TZ)"
+            git pull --rebase --autostash origin main || true
+            git push
+          fi
+      - name: Open or update the incident issue
+        if: steps.probe.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const log = fs.readFileSync('probe.log', 'utf8').trim();
+            const body = `Probe ${new Date().toISOString()} (run ${context.runId}):\n\n\`\`\`\n${log}\n\`\`\`\n\nStatus page: https://status.deskew.dev`;
+            const title = 'Production probe failing';
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'probe' });
+            if (open.length) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: open[0].number, body });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title, body, labels: ['probe'] });
+            }
+      - name: Close the incident issue when everything is back
+        if: steps.probe.outcome == 'success'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'probe' });
+            for (const issue of open) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: `All components operational again at ${new Date().toISOString()}.` });
+              await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: 'closed' });
+            }

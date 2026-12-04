@@ -4,7 +4,9 @@ name: probe
 # state changes (plus a daily heartbeat), and opens or updates one issue while anything is down.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # Off the :00/:10 marks: GitHub delays or drops schedules that land on the busiest minutes,
+    # and the first day's */10 schedule never fired at all.
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
   push:
     branches: [main]

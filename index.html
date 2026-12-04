@@ -149,7 +149,7 @@
       else if (cur === null) state = "none";
       else if (downMs > 0) state = downMs >= (d1 - d0) * 0.5 ? "down" : "partial";
       else state = degraded ? "degraded" : "operational";
-      out.push({ day: new Date(d0).toISOString().slice(0, 10), state, downPct: Math.round((downMs / (d1 - d0)) * 100) });
+      out.push({ day: new Date(d0).toISOString().slice(0, 10), state, downPct: (downMs / (d1 - d0)) * 100 });
     }
     return out;
   }
@@ -162,7 +162,7 @@
       const measured = days.filter((d) => d.state !== "none");
       const upDays = measured.reduce((a, d) => a + (100 - d.downPct) / 100, 0);
       const uptime = measured.length ? (upDays / measured.length * 100).toFixed(2) + "% uptime" : "no history yet";
-      const bars = days.map((d) => `<span class="${d.state}" style="--p:${d.downPct}%" title="${d.day}: ${d.state === "none" ? "no data" : d.state === "partial" ? d.downPct + "% down" : d.state}"></span>`).join("");
+      const bars = days.map((d) => `<span class="${d.state}" style="--p:${Math.max(12, d.downPct)}%" title="${d.day}: ${d.state === "none" ? "no data" : d.state === "partial" ? d.downPct.toFixed(2) + "% down" : d.state}"></span>`).join("");
       return `<div class="comp"><div class="row"><div><span class="name">${esc(c.name)}</span><span class="desc">${esc(c.description)}</span></div><span class="state ${c.state}">${LABEL[c.state] || c.state}</span></div><div class="bars">${bars}</div><div class="legend"><span>${DAYS} days ago</span><span>${uptime}</span><span>today</span></div></div>`;
     }).join("");
   }

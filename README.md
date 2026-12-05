@@ -54,9 +54,9 @@ issues) to get notified. The old probe in the backend repository was removed whe
 
 ## Setup (done once)
 
-1. Repository `ekansh-metricall/deskew-status`, public (GitHub Pages is free only for public repos).
+1. Repository `Metricall-AI-Lab/deskew-status`, public (GitHub Pages is free only for public repos).
 2. Settings → Pages → Source: *Deploy from a branch*, branch `main`, folder `/ (root)`.
-3. DNS: `CNAME status.deskew.dev → ekansh-metricall.github.io` at the DNS provider, then in
+3. DNS: `CNAME status.deskew.dev → metricall-ai-lab.github.io` at the DNS provider, then in
    Settings → Pages set the custom domain to `status.deskew.dev` and tick *Enforce HTTPS* once the
    certificate is issued (a few minutes).
 4. Run the `probe` workflow once by hand to create the first data files.

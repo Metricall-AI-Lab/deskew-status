@@ -5,32 +5,32 @@
       "description": "api.deskew.dev \u00b7 /v1 extraction endpoints",
       "state": "operational",
       "http": 200,
-      "seconds": 0.42
+      "seconds": 0.41
     },
     "worker": {
       "name": "Processing",
       "description": "Background workers that run jobs",
       "state": "operational",
       "http": 200,
-      "seconds": 0.4
+      "seconds": 0.18
     },
     "dashboard": {
       "name": "Dashboard",
       "description": "app.deskew.dev",
       "state": "operational",
       "http": 200,
-      "seconds": 0.53
+      "seconds": 0.52
     },
     "docs": {
       "name": "Documentation",
       "description": "docs.deskew.dev",
       "state": "operational",
       "http": 200,
-      "seconds": 0.47
+      "seconds": 0.45
     }
   },
   "overall": "operational",
-  "checked_at": "2026-12-04T10:32:05Z",
+  "checked_at": "2026-12-05T10:43:14Z",
   "interval_minutes": 10,
-  "written_at": "2026-12-04T10:32:05Z"
+  "written_at": "2026-12-05T10:43:14Z"
 }

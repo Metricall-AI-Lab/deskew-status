@@ -3,34 +3,34 @@
     "api": {
       "name": "API",
       "description": "api.deskew.dev \u00b7 /v1 extraction endpoints",
-      "state": "operational",
-      "http": 200,
-      "seconds": 0.37
+      "state": "down",
+      "http": 404,
+      "seconds": 0.24
     },
     "worker": {
       "name": "Processing",
       "description": "Background workers that run jobs",
-      "state": "operational",
-      "http": 200,
-      "seconds": 0.26
+      "state": "down",
+      "http": 404,
+      "seconds": 0.19
     },
     "dashboard": {
       "name": "Dashboard",
       "description": "app.deskew.dev",
       "state": "operational",
       "http": 200,
-      "seconds": 1.27
+      "seconds": 0.68
     },
     "docs": {
       "name": "Documentation",
       "description": "docs.deskew.dev",
       "state": "operational",
       "http": 200,
-      "seconds": 0.4
+      "seconds": 0.37
     }
   },
-  "overall": "operational",
-  "checked_at": "2026-12-16T11:07:24Z",
+  "overall": "down",
+  "checked_at": "2026-12-17T12:08:26Z",
   "interval_minutes": 10,
-  "written_at": "2026-12-16T11:07:24Z"
+  "written_at": "2026-12-17T12:08:26Z"
 }

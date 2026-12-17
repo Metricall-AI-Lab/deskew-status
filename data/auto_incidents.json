@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "id": "auto-api-20261217T120826Z",
+    "title": "API unavailable",
+    "status": "investigating",
+    "impact": "major",
+    "components": [
+      "api"
+    ],
+    "started": "2026-12-17T12:08:26Z",
+    "resolved": null,
+    "updates": [
+      {
+        "heading": "Detected 2026-12-17T12:08:26Z",
+        "text": "Automated probe: API returned HTTP 404 after 3 attempts."
+      }
+    ],
+    "automatic": true
+  },
+  {
+    "id": "auto-worker-20261217T120826Z",
+    "title": "Processing unavailable",
+    "status": "investigating",
+    "impact": "major",
+    "components": [
+      "worker"
+    ],
+    "started": "2026-12-17T12:08:26Z",
+    "resolved": null,
+    "updates": [
+      {
+        "heading": "Detected 2026-12-17T12:08:26Z",
+        "text": "Automated probe: Processing returned HTTP 404 after 3 attempts."
+      }
+    ],
+    "automatic": true
+  }
+]

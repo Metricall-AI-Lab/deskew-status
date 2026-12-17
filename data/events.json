@@ -48,5 +48,15 @@
     "component": "worker",
     "state": "down",
     "at": "2026-12-17T12:08:26Z"
+  },
+  {
+    "component": "api",
+    "state": "operational",
+    "at": "2026-12-17T12:20:24Z"
+  },
+  {
+    "component": "worker",
+    "state": "operational",
+    "at": "2026-12-17T12:20:24Z"
   }
 ]
